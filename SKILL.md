@@ -59,6 +59,7 @@ description: >-
 - **令牌、四层氛围背景、双主题与三阶玻璃材质**：[tokens-and-surfaces.md](./references/tokens-and-surfaces.md)
 - **7 大组件与页面布局蓝图**（悬浮胶囊导航、3D Hero、非对称展示、侧栏文档中心、更新日志、授权目录、登录与仪表盘）：[components-and-layouts.md](./references/components-and-layouts.md)
 - **3D 视差、动态投影、滚动揭幕、弹性路由与 WebGL SDF 着色器架构**：[motion-and-optics.md](./references/motion-and-optics.md)
+- **完整双主题产品落地页实战示例**：[glacier-showcase.html](./examples/glacier-showcase.html)
 - **可直接打开预览的单文件标准样板**：[reference-preview.html](./examples/reference-preview.html)
 
 ---
