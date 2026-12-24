@@ -709,7 +709,7 @@
       <a class="auth-button glass-pill" href="#auth">登录</a>
       <a class="auth-button auth-primary glass-pill" href="#auth">注册</a>
       <span class="status-chip" id="fpsChip">60 FPS</span>
-      <button class="theme-toggle glass-pill" type="button" id="themeToggle" aria-label="切换深浅色模式">
+      <button class="theme-toggle glass-pill" type="button" id="themeToggle" aria-label="切换深浅色模式" aria-pressed="false">
         <span class="theme-switch-thumb" aria-hidden="true"></span>
       </button>
       <button class="mobile-menu-toggle" type="button" id="mobileMenuToggle" aria-expanded="false" aria-label="展开导航菜单">☰</button>
@@ -825,14 +825,29 @@
     const mobileMenuToggle = document.getElementById("mobileMenuToggle");
     const fpsChip = document.getElementById("fpsChip");
 
+    const storage = {
+      get(key) {
+        try { return window.localStorage.getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        try { window.localStorage.setItem(key, value); } catch {}
+      }
+    };
+
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = localStorage.getItem("snow-glass-theme") || (prefersDark ? "dark" : "light");
+    const storedTheme = storage.get("snow-glass-theme");
+    root.dataset.theme = (storedTheme === "dark" || storedTheme === "light")
+      ? storedTheme
+      : (prefersDark ? "dark" : "light");
+    const syncThemeToggle = () => themeToggle?.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false");
+    syncThemeToggle();
 
     themeToggle?.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
       root.classList.add("theme-changing");
       root.dataset.theme = next;
-      localStorage.setItem("snow-glass-theme", next);
+      storage.set("snow-glass-theme", next);
+      syncThemeToggle();
       window.setTimeout(() => root.classList.remove("theme-changing"), 520);
     });
 
@@ -844,10 +859,21 @@
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("is-visible");
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
       });
     }, { rootMargin: "0px 0px -16% 0px" });
     document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
+
+    document.querySelectorAll(".nav-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        if (!root.classList.contains("mobile-menu-open")) return;
+        root.classList.remove("mobile-menu-open");
+        mobileMenuToggle?.setAttribute("aria-expanded", "false");
+      });
+    });
 
     window.addEventListener("scroll", () => {
       root.classList.toggle("has-scrolled", window.scrollY > window.innerHeight * 0.18);
