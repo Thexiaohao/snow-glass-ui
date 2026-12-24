@@ -79,6 +79,26 @@ npx skills add Thexiaohao/snow-glass-ui
 
 直接用任意现代浏览器打开 [`examples/glacier-showcase.html`](./examples/glacier-showcase.html)（完整 **GLACIER** 双主题产品落地页实战演示）或 [`examples/reference-preview.html`](./examples/reference-preview.html)（极简启动样板），即可体验浅色 / 深色主题 `500ms` 同步切换、悬浮胶囊导航、3D 视差 Hero 与滚动模糊揭幕效果。
 
+- `glacier-showcase.html` 支持通过 URL 参数指定主题与章节：`?theme=dark`、`?theme=light`、`?section=overview`（单节聚焦模式）、`?tilt=1`（固定倾角截图模式）。
+- 示例为纯静态单文件、无外部依赖与构建步骤；主题偏好保存在 `localStorage`，在禁用存储的沙箱或隐私模式下会自动回退到系统主题。
+
+### 本地验证
+
+本仓库无可执行测试套件或依赖清单（无 `package.json` / `requirements.txt`），可用以下命令校验示例内联脚本语法：
+
+```bash
+python3 - <<'PY'
+import re, subprocess, pathlib
+for f in ["examples/glacier-showcase.html", "examples/reference-preview.html"]:
+    js = re.findall(r"<script>(.*?)</script>", pathlib.Path(f).read_text(), re.S)
+    for i, code in enumerate(js):
+        tmp = f"/tmp/check_{pathlib.Path(f).stem}_{i}.js"
+        pathlib.Path(tmp).write_text(code)
+        subprocess.run(["node", "--check", tmp], check=True)
+        print(f, i, "syntax OK")
+PY
+```
+
 ---
 
 ## 许可证 · License
